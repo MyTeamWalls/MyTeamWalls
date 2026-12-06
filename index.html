@@ -1,1 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MyTeamWalls — Wallpapers for Your Team</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050b14;
+      --panel: rgba(14, 27, 45, .84);
+      --panel-2: rgba(19, 36, 58, .9);
+      --line: rgba(255, 255, 255, .11);
+      --text: #f7f9fc;
+      --muted: #9cabc0;
+      --blue: #2f7cff;
+      --blue-2: #70a5ff;
+      --green: #34d399;
+      --shadow: 0 28px 80px rgba(0, 0, 0, .48);
+      --radius: 24px;
+    }
 
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      overflow: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(47, 124, 255, .22), transparent 32%),
+        radial-gradient(circle at 86% 82%, rgba(52, 211, 153, .12), transparent 28%),
+        linear-gradient(145deg, #030811 0%, #07111f 52%, #081522 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .32;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 75%, transparent);
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      padding: 20px;
+    }
+
+    .orb {
+      position: fixed;
+      width: 360px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: .12;
+      pointer-events: none;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+
+    .orb.one { top: -160px; right: -100px; background: #2f7cff; }
+    .orb.two { bottom: -190px; left: -100px; background: #34d399; animation-delay: -4s; }
+
+    .shell {
+      width: min(100%, 470px);
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      animation: enter .48s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .screen.active { display: block; }
+
+    .card {
+      position: relative;
+      overflow: visible;
+      padding: clamp(25px, 6vw, 38px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(160deg, rgba(21, 39, 63, .94), rgba(8, 18, 31, .91));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      box-shadow: inset 0 1px rgba(255, 255, 255, .08);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -.2px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue-2), var(--blue));
+      box-shadow: 0 10px 24px rgba(47, 124, 255, .32);
+    }
+
+    .brand-mark svg { width: 17px; }
+
+    h1, h2, p { margin-top: 0; }
+
+    h1, h2 {
+      margin-bottom: 12px;
+      text-align: center;
+      line-height: 1.08;
+      letter-spacing: -1.15px;
+    }
+
+    h1 { font-size: clamp(29px, 7.5vw, 40px); }
+    h2 { font-size: clamp(27px, 7vw, 36px); }
+
+    .lead {
+      max-width: 340px;
+      margin: 0 auto 27px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 9px;
+      color: #d8e2ef;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .team-picker { position: relative; }
+
+    .picker-control {
+      display: flex;
+      align-items: center;
+      min-height: 58px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(4, 12, 23, .72);
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    .picker-control:focus-within {
+      border-color: rgba(112, 165, 255, .8);
+      background: rgba(5, 15, 29, .9);
+      box-shadow: 0 0 0 4px rgba(47, 124, 255, .13);
+    }
+
+    .selected-badge {
+      display: none;
+      place-items: center;
+      flex: 0 0 36px;
+      height: 36px;
+      margin-left: 10px;
+      border-radius: 11px;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: .25px;
+      color: #fff;
+      background: linear-gradient(135deg, #315f9c, #153051);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .selected-badge.show { display: grid; }
+
+    #teamSearch {
+      width: 100%;
+      min-width: 0;
+      height: 56px;
+      padding: 0 14px;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+      font-size: 16px;
+    }
+
+    #teamSearch::placeholder { color: #74849a; }
+
+    .chevron {
+      flex: 0 0 auto;
+      width: 18px;
+      margin-right: 16px;
+      color: #8090a6;
+      transition: transform .2s;
+    }
+
+    .team-picker.open .chevron { transform: rotate(180deg); }
+
+    .team-menu {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 9px);
+      left: 0;
+      right: 0;
+      display: none;
+      max-height: min(300px, 38vh);
+      overflow-y: auto;
+      padding: 7px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 15px;
+      background: #0d1a2b;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, .48);
+      scrollbar-width: thin;
+      scrollbar-color: #344963 transparent;
+    }
+
+    .team-picker.open .team-menu { display: block; animation: menuIn .18s ease-out both; }
+
+    .team-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 11px;
+      color: #eaf0f8;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+
+    .team-option:hover, .team-option.active { background: rgba(255,255,255,.075); }
+    .team-option:active { transform: scale(.985); }
+
+    .mini-badge {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(135deg, #294f7f, #152b48);
+      border: 1px solid rgba(255,255,255,.1);
+      font-weight: 900;
+      font-size: 10px;
+    }
+
+    .team-name { font-weight: 700; font-size: 14px; }
+
+    .empty {
+      padding: 18px 10px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .primary-btn {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 56px;
+      margin-top: 15px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(135deg, #4389ff, #2269eb);
+      box-shadow: 0 13px 30px rgba(35, 105, 235, .29), inset 0 1px rgba(255,255,255,.19);
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .18s, filter .18s, opacity .18s;
+    }
+
+    .primary-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-120%);
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.22), transparent 75%);
+      transition: transform .65s;
+    }
+
+    .primary-btn:hover::before { transform: translateX(120%); }
+    .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary-btn:active { transform: translateY(1px) scale(.995); }
+    .primary-btn:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+    .primary-btn svg { width: 18px; }
+
+    .privacy-note {
+      margin: 14px 0 0;
+      color: #718198;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .loader-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 112px;
+      height: 112px;
+      margin: 4px auto 28px;
+    }
+
+    .loader-ring, .loader-ring::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      border-radius: 50%;
+      border: 2px solid rgba(112, 165, 255, .13);
+    }
+
+    .loader-ring {
+      border-top-color: var(--blue-2);
+      border-right-color: rgba(112, 165, 255, .48);
+      animation: spin 1.1s linear infinite;
+    }
+
+    .loader-ring::before {
+      inset: 10px;
+      border-top-color: rgba(52, 211, 153, .75);
+      animation: spinReverse 1.6s linear infinite;
+    }
+
+    .loader-team {
+      display: grid;
+      place-items: center;
+      width: 66px;
+      height: 66px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #1a3456, #0e1e33);
+      box-shadow: 0 12px 26px rgba(0,0,0,.35);
+      font-weight: 900;
+      letter-spacing: .4px;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 8px;
+      margin: 24px 0 17px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+    }
+
+    .progress-bar {
+      width: 8%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      box-shadow: 0 0 20px rgba(52, 211, 153, .3);
+      transition: width .75s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    #progressPercent { color: #dce7f5; font-weight: 800; }
+
+    .success-icon {
+      display: grid;
+      place-items: center;
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 24px;
+      border: 1px solid rgba(52, 211, 153, .3);
+      border-radius: 28px;
+      color: #73e5bd;
+      background: radial-gradient(circle at 40% 30%, rgba(52,211,153,.22), rgba(52,211,153,.07));
+      box-shadow: 0 18px 45px rgba(52, 211, 153, .13);
+      animation: successPop .56s cubic-bezier(.2, 1.5, .4, 1) both;
+    }
+
+    .success-icon svg { width: 43px; }
+
+    .ready-team {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 999px;
+      color: #c9d7e8;
+      background: rgba(255,255,255,.045);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ready-wrap { text-align: center; }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+      color: #8fa1b8;
+      font-size: 12px;
+    }
+
+    .step-pill i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(52, 211, 153, .6);
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(16px) scale(.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes menuIn {
+      from { opacity: 0; transform: translateY(-6px) scale(.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+    @keyframes drift { to { transform: translate3d(28px, 22px, 0) scale(1.1); } }
+    @keyframes successPop {
+      from { opacity: 0; transform: scale(.7) rotate(-8deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @media (max-height: 620px) {
+      .app { padding: 12px; }
+      .card { padding: 22px; }
+      .brand { margin-bottom: 18px; }
+      .lead { margin-bottom: 18px; }
+      .loader-wrap { width: 92px; height: 92px; margin-bottom: 18px; }
+      .loader-team { width: 54px; height: 54px; border-radius: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+
+    <div class="shell">
+      <section class="screen active" id="selectScreen" aria-labelledby="selectTitle">
+        <div class="card">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6.8 4.8c3.8-2.5 8.2-1 10.4 2.3 2.2 3.3 1.5 7.9-2.3 10.4-3.8 2.5-8.2 1-10.4-2.3C2.3 11.9 3 7.3 6.8 4.8Z" stroke="currentColor" stroke-width="1.8"/><path d="m7 17 10-10M9.4 7.2l7.4 7.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            MyTeamWalls
+          </div>
+
+          <h1 id="selectTitle">Choose your team.</h1>
+          <p class="lead">Get a wallpaper pack made for the team you support.</p>
+
+          <label class="field-label" for="teamSearch">Your team</label>
+          <div class="team-picker" id="teamPicker">
+            <div class="picker-control">
+              <span class="selected-badge" id="selectedBadge" aria-hidden="true"></span>
+              <input id="teamSearch" type="text" placeholder="Search all 32 teams" autocomplete="off" aria-autocomplete="list" aria-controls="teamMenu" aria-expanded="false">
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="team-menu" id="teamMenu" role="listbox"></div>
+          </div>
+
+          <button class="primary-btn" id="nextBtn" type="button" disabled>
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="privacy-note">No sign-up needed to choose your team.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="loadingScreen" aria-live="polite" aria-labelledby="loadingTitle">
+        <div class="card">
+          <div class="loader-wrap" aria-hidden="true">
+            <div class="loader-ring"></div>
+            <div class="loader-team" id="loaderBadge">—</div>
+          </div>
+          <h2 id="loadingTitle">Preparing your wallpapers</h2>
+          <p class="lead" id="loadingCopy">Finding the best matches for your team…</p>
+          <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="status-line">
+            <span id="statusText">Starting search…</span>
+            <span id="progressPercent">8%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="readyScreen" aria-labelledby="readyTitle">
+        <div class="card ready-wrap">
+          <div class="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.3 4.3L19.5 6.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="ready-team"><span id="readyBadge">—</span><span id="readyTeam">Your team</span></div>
+          <h2 id="readyTitle">Your pack is ready.</h2>
+          <p class="lead">One step left. Complete one available offer to unlock your wallpaper download.</p>
+          <button class="primary-btn" id="unlockBtn" type="button">
+            Unlock My Wallpapers
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.7-1.7M6 11h12v9H6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="step-pill"><i></i>Secure unlock step</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const teams = [
+      ["Arizona Cardinals", "ARI"], ["Atlanta Falcons", "ATL"], ["Baltimore Ravens", "BAL"],
+      ["Buffalo Bills", "BUF"], ["Carolina Panthers", "CAR"], ["Chicago Bears", "CHI"],
+      ["Cincinnati Bengals", "CIN"], ["Cleveland Browns", "CLE"], ["Dallas Cowboys", "DAL"],
+      ["Denver Broncos", "DEN"], ["Detroit Lions", "DET"], ["Green Bay Packers", "GB"],
+      ["Houston Texans", "HOU"], ["Indianapolis Colts", "IND"], ["Jacksonville Jaguars", "JAX"],
+      ["Kansas City Chiefs", "KC"], ["Las Vegas Raiders", "LV"], ["Los Angeles Chargers", "LAC"],
+      ["Los Angeles Rams", "LAR"], ["Miami Dolphins", "MIA"], ["Minnesota Vikings", "MIN"],
+      ["New England Patriots", "NE"], ["New Orleans Saints", "NO"], ["New York Giants", "NYG"],
+      ["New York Jets", "NYJ"], ["Philadelphia Eagles", "PHI"], ["Pittsburgh Steelers", "PIT"],
+      ["San Francisco 49ers", "SF"], ["Seattle Seahawks", "SEA"], ["Tampa Bay Buccaneers", "TB"],
+      ["Tennessee Titans", "TEN"], ["Washington Commanders", "WAS"]
+    ].map(([name, abbr]) => ({ name, abbr }));
+
+    const picker = document.getElementById("teamPicker");
+    const search = document.getElementById("teamSearch");
+    const menu = document.getElementById("teamMenu");
+    const nextBtn = document.getElementById("nextBtn");
+    const selectedBadge = document.getElementById("selectedBadge");
+    let selectedTeam = null;
+    let highlightedIndex = -1;
+
+    function initials(name) {
+      return name.split(" ").filter(w => !["Los", "New", "San", "Las"].includes(w)).map(w => w[0]).join("").slice(0, 3).toUpperCase();
+    }
+
+    function filteredTeams() {
+      const query = search.value.trim().toLowerCase();
+      return teams.filter(team => team.name.toLowerCase().includes(query) || team.abbr.toLowerCase().includes(query));
+    }
+
+    function renderTeams() {
+      const visible = filteredTeams();
+      highlightedIndex = Math.min(highlightedIndex, visible.length - 1);
+      if (!visible.length) {
+        menu.innerHTML = '<div class="empty">No team found</div>';
+        return;
+      }
+      menu.innerHTML = visible.map((team, index) => `
+        <button class="team-option ${index === highlightedIndex ? "active" : ""}" type="button" role="option" data-name="${team.name}" aria-selected="${selectedTeam?.name === team.name}">
+          <span class="mini-badge">${team.abbr}</span>
+          <span class="team-name">${team.name}</span>
+        </button>`).join("");
+    }
+
+    function openMenu() {
+      picker.classList.add("open");
+      search.setAttribute("aria-expanded", "true");
+      renderTeams();
+    }
+
+    function closeMenu() {
+      picker.classList.remove("open");
+      search.setAttribute("aria-expanded", "false");
+      highlightedIndex = -1;
+    }
+
+    function selectTeam(team) {
+      selectedTeam = team;
+      search.value = team.name;
+      selectedBadge.textContent = team.abbr;
+      selectedBadge.classList.add("show");
+      nextBtn.disabled = false;
+      closeMenu();
+    }
+
+    search.addEventListener("focus", () => {
+      if (selectedTeam && search.value === selectedTeam.name) {
+        search.value = "";
+        selectedBadge.classList.remove("show");
+      }
+      openMenu();
+    });
+
+    search.addEventListener("input", () => {
+      selectedTeam = null;
+      nextBtn.disabled = true;
+      selectedBadge.classList.remove("show");
+      highlightedIndex = -1;
+      openMenu();
+    });
+
+    search.addEventListener("keydown", event => {
+      const visible = filteredTeams();
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        highlightedIndex = Math.min(highlightedIndex + 1, visible.length - 1);
+        renderTeams();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        highlightedIndex = Math.max(highlightedIndex - 1, 0);
+        renderTeams();
+      } else if (event.key === "Enter" && highlightedIndex >= 0 && visible[highlightedIndex]) {
+        event.preventDefault();
+        selectTeam(visible[highlightedIndex]);
+      } else if (event.key === "Escape") {
+        closeMenu();
+      }
+    });
+
+    menu.addEventListener("click", event => {
+      const option = event.target.closest(".team-option");
+      if (!option) return;
+      const team = teams.find(item => item.name === option.dataset.name);
+      if (team) selectTeam(team);
+    });
+
+    document.addEventListener("click", event => {
+      if (!picker.contains(event.target)) closeMenu();
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function runPreparation() {
+      showScreen("loadingScreen");
+      document.getElementById("loaderBadge").textContent = selectedTeam.abbr;
+
+      const stages = [
+        { delay: 350, percent: 24, status: "Checking available packs…", copy: `Finding ${selectedTeam.name} wallpapers…` },
+        { delay: 1150, percent: 57, status: "Matching mobile sizes…", copy: "Matching wallpapers to your screen…" },
+        { delay: 2050, percent: 84, status: "Building your download…", copy: "Putting your wallpaper pack together…" },
+        { delay: 2900, percent: 100, status: "Pack ready", copy: "Your wallpapers are ready." }
+      ];
+
+      stages.forEach(stage => {
+        window.setTimeout(() => {
+          document.getElementById("progressBar").style.width = stage.percent + "%";
+          document.getElementById("progressPercent").textContent = stage.percent + "%";
+          document.getElementById("statusText").textContent = stage.status;
+          document.getElementById("loadingCopy").textContent = stage.copy;
+        }, stage.delay);
+      });
+
+      window.setTimeout(() => {
+        document.getElementById("readyBadge").textContent = selectedTeam.abbr;
+        document.getElementById("readyTeam").textContent = selectedTeam.name;
+        showScreen("readyScreen");
+      }, 3550);
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (selectedTeam) runPreparation();
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      // Replace this line with your AdBlueMedia locker trigger when it is ready.
+      // Example: window.openLocker();
+      window.dispatchEvent(new CustomEvent("myteamwalls:unlock", { detail: selectedTeam }));
+    });
+
+    renderTeams();
+  </script>
+</body>
+</html>
